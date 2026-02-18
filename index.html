@@ -4,76 +4,111 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quiz Game</title>
-  <link href="https://fonts.googleapis.com/css?family=Poppins:400,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <canvas id="confetti-canvas"></canvas>
+
   <div class="container">
 
-    <!-- START SCREEN -->
+    <!-- ── START SCREEN ── -->
     <div class="screen active" id="start-screen">
-      <h1>Quiz Game!</h1>
-      <p>Test your knowledge with this fun quiz!</p>
+      <div class="pill-badge">✦ Trivia Challenge</div>
+      <h1>Test Your<br>Knowledge</h1>
+      <p>Pick your settings below and challenge yourself across thousands of trivia questions.</p>
 
       <div class="settings">
-        <label>Category:</label>
-        <select id="category-select">
-          <option value="">Any Category</option>
-        </select>
+        <div class="full-width">
+          <label>Category</label>
+          <select id="category-select">
+            <option value="">Any Category</option>
+          </select>
+        </div>
 
-        <label>Difficulty:</label>
-        <select id="difficulty">
-          <option value="">Any</option>
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
-        </select>
+        <div>
+          <label>Difficulty</label>
+          <select id="difficulty">
+            <option value="">Any</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
 
-        <label>Number of Questions (5-20):</label>
-        <input type="number" id="question-count" min="5" max="20" value="5">
+        <div>
+          <label>Questions</label>
+          <input type="number" id="question-count" min="5" max="20" value="10">
+        </div>
 
-        <label>Time per question (seconds):</label>
-        <input type="number" id="timer-input" min="5" max="60" value="15">
-      </div>
-
-      <button id="start-btn">Start Quiz</button>
-    </div>
-
-    <!-- QUIZ SCREEN -->
-    <div class="screen" id="quiz-screen">
-      <div class="quiz-header">
-        <h2 id="quizzz">Quiz Time!</h2>
-        <h2 id="question-text">Question</h2>
-
-        <div class="quiz-info">
-          <p>
-            Question <span id="current-question">1</span> of <span id="total-questions">5</span>
-          </p>
-          <p>
-            Score: <span id="score">0</span>
-          </p>
-          <p id="timer-text">15s</p>
+        <div class="full-width">
+          <label>Seconds per question</label>
+          <input type="number" id="timer-input" min="5" max="60" value="15">
         </div>
       </div>
 
-      <div id="answers-container" class="answers-container">
-        <!-- Answer buttons will appear here -->
-      </div>
-
-      <div class="progress-bar">
-        <div id="progress" class="progress"></div>
-      </div>
+      <button class="btn-primary" id="start-btn">
+        Start Quiz
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </div>
 
-    <!-- RESULT SCREEN -->
-    <div id="result-screen" class="screen">
-      <h1>Quiz Completed!</h1>
-      <div class="result-info">
-        <p>Your final score is: <span id="final-score">0</span> out of <span id="max-score">5</span></p>
-        <div id="result-message">Good job</div>
+    <!-- ── QUIZ SCREEN ── -->
+    <div class="screen" id="quiz-screen">
+
+      <!-- Header row -->
+      <div class="quiz-header">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">
+            Question <span id="current-question">1</span> / <span id="total-questions">10</span>
+          </div>
+          <div id="streak-badge">🔥 <span id="streak-count">2</span> streak</div>
+        </div>
+        <div class="quiz-meta">
+          <span>Score</span>
+          <span class="score-val"><span id="score">0</span></span>
+        </div>
       </div>
-      <button id="restart-btn">Restart Quiz</button>
+
+      <!-- Timer row -->
+      <div class="timer-wrapper">
+        <div class="progress-bar" style="margin-bottom:0;">
+          <div id="progress" class="progress"></div>
+        </div>
+        <div class="timer-ring-container">
+          <svg viewBox="0 0 52 52">
+            <circle class="timer-ring-bg" cx="26" cy="26" r="22"/>
+            <circle class="timer-ring-fill" id="timer-ring" cx="26" cy="26" r="22"/>
+          </svg>
+          <div class="timer-label" id="timer-text">15s</div>
+        </div>
+      </div>
+
+      <!-- Question -->
+      <h2 id="question-text">Loading your question…</h2>
+
+      <!-- Answers -->
+      <div id="answers-container" class="answers-container"></div>
+
+    </div>
+
+    <!-- ── RESULT SCREEN ── -->
+    <div id="result-screen" class="screen">
+      <div class="result-score-ring">
+        <span class="big-score" id="final-score">0</span>
+        <span class="out-of">of <span id="max-score">10</span></span>
+      </div>
+      <div id="result-message">Great job!</div>
+      <p class="result-sub" id="result-sub">Here's how you did today.</p>
+      <button class="btn-primary" id="restart-btn">
+        Play Again
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 8a6 6 0 1 0 1.2-3.6M2 4v4h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </div>
 
   </div>
